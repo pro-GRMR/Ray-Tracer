@@ -7,7 +7,6 @@ void test_vector()
 {
     Vector unit_x = Vector(1, 0, 0);
     Vector unit_y = Vector(0, 1, 0);
-    Vector unit_z = Vector(0, 0, 1);
 
     Vector v = Vector(1.2, 0.64, -101.875);
 
@@ -60,9 +59,9 @@ void test_color()
     Color col2 = Color(1.1, 201.2, 9.1); // r=1.1, g=201.2, b=9.1
 
     // Test get_r, get_g, get_b
-    assert(col2.get_red() == 1.1);
-    assert(col2.get_green() == 201.2);
-    assert(col2.get_blue() == 9.1);
+    assert(col2.get_r() == 1.1);
+    assert(col2.get_g() == 201.2);
+    assert(col2.get_b() == 9.1);
 
     // Test color operations
     Color sum = col1 + col2; // r=1.1, g=201.2, b=9.1

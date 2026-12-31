@@ -1,26 +1,28 @@
-# File: Makefile
-
 CXX = g++
-CXXFLAGS = -std=c++17 -Wall -Wextra -O2
+CXXFLAGS = -std=c++17 -Wall -Wextra -O2 -MMD -MP
 
-# Source files
-SRCS = main.cpp shapes.cpp scene.cpp ray_project1.cpp
+LIB = shapes.o scene.o ray_project1.o
+BINS = main project_test scene_test
 
-# Object files
-OBJS = $(SRCS:.cpp=.o)
+all: main
 
-# Executable name
-TARGET = main
-
-# Default build
-all: $(TARGET)
-
-$(TARGET): $(OBJS)
+main: main.o $(LIB)
+project_test: project_test.o ray_project1.o
+scene_test: test.o $(LIB)
+$(BINS):
 	$(CXX) $(CXXFLAGS) -o $@ $^
 
 %.o: %.cpp
 	$(CXX) $(CXXFLAGS) -c $<
 
-# Clean object files and binary
+test: project_test scene_test
+	./project_test
+	./scene_test
+
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -f *.o *.d $(BINS)
+
+.PHONY: all test clean
+
+# Rebuild when a header changes
+-include $(wildcard *.d)

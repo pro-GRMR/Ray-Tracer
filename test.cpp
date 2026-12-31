@@ -1,47 +1,39 @@
+#include <cassert>
 #include <iostream>
-#include "shapes.hpp"
+#include <memory>
 #include "scene.hpp"
 
 int main()
 {
-    Vector c_pos = Vector(0, 0, 10);
-    Vector l_pos = Vector(100, 100, -100);
-    Color back = Color(80, 91, 2.1);
+    Vector camera(0, 0, 10), light(100, 100, -100);
+    Color back(80, 91, 2.1);
 
-    float s_refl = 0.8;
-    Color s_col = Color(1.1, 201.2, 9.1);
-    Vector center = Vector(1, 1, 1);
-    double radius = 1;
-    std::shared_ptr<Shape> sphere(new Sphere(s_col, s_refl, center, radius));
+    // ambient 0.9, specular 0.1, specular exponent 10, 9 reflections
+    Scene scene1(camera, light, 0.9, 0.1, 10, 9, back);
+    scene1.add_shape(std::make_shared<Plane>(Color(0, 0, 101), 0.2, Vector(2, 2, 2), Vector(1, 0, 0)));
+    scene1.add_shape(std::make_shared<Sphere>(Color(1.1, 201.2, 9.1), 0.8, Vector(1, 1, 1), 1));
 
-    float p_refl = 0.2;
-    Color p_col = Color(0, 0, 101);
-    Vector point = Vector(2, 2, 2);
-    Vector norm = Vector(1, 0, 0);
-    std::shared_ptr<Shape> plane(new Plane(p_col, p_refl, point, norm));
+    // This ray hits the plane x = 2 on the side away from the light, so only ambient and
+    // reflected background are left: a = 0.9 * 0.8 = 0.72, a * (0, 0, 101) + (1 - a) * 0.2 * back
+    assert(scene1.compute_point_color(Vector(10, 10, 10)) == Color(4.48, 5.096, 72.8376));
+    // This one points away from both shapes
+    assert(scene1.compute_point_color(Vector(-10, 10, 10)) == back);
 
-    double l_ambient = 0.9;
-    double l_diffuse = 0.1;
-    unsigned l_specular = 10;
-    unsigned l_reflected = 9;
+    // An empty scene shows its default background
+    assert(Scene(camera, light).compute_point_color(Vector(10, 10, 10)) == Color(135, 206, 235));
 
-    Scene scene1 = Scene(c_pos, l_pos, l_ambient, l_diffuse, l_specular, l_reflected, back);
-    scene1.add_shape(plane);
-    scene1.add_shape(sphere);
+    // Seen from inside, a sphere with the light outside gets ambient light only
+    Scene scene2(Vector(0, 0, 0), Vector(0, 0, 5));
+    scene2.add_shape(std::make_shared<Sphere>(Color(100, 100, 100), 0, Vector(0, 0, 0), 1));
+    assert(scene2.compute_point_color(Vector(0, 0.1, 1)) == Color(80, 80, 80));
 
-    Vector point2 = Vector(10, 10, 10);
-    Color point_color = scene1.compute_point_color(point2);
-    double red = point_color.get_r();
-    double green = point_color.get_g();
-    double blue = point_color.get_b();
+    // A plane is lit the same whichever way its normal points
+    for (int side : {1, -1})
+    {
+        Scene scene3(Vector(0, 0, 1), Vector(0, 0, 1));
+        scene3.add_shape(std::make_shared<Plane>(Color(100, 100, 100), 0, Vector(0, 0, 0), Vector(0, 0, side)));
+        assert(scene3.compute_point_color(Vector(0, 0, 0)) == Color(227.5, 227.5, 227.5));
+    }
 
-    std::cout << "Point color (should be 80, 91, 2.1): " << red << ", " << green << ", " << blue << std::endl;
-
-    Scene scene2 = Scene(c_pos, l_pos);
-    point_color = scene2.compute_point_color(point2);
-    red = point_color.get_r();
-    green = point_color.get_g();
-    blue = point_color.get_b();
-
-    std::cout << "Point color (should be 135, 206, 235): " << red << ", " << green << ", " << blue << std::endl;
+    std::cout << "Scene tests are okay!" << std::endl;
 }
