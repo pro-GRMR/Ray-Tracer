@@ -1,7 +1,8 @@
 #include <vector>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 #include "stb_image_write.h"
-
+#include <functional>
+#include <thread>
 #include <algorithm>
 #include <fstream>
 #include <iostream>
@@ -114,6 +115,29 @@ bool load_scene(const std::string &filename, Scene &scene, int &width, int &heig
 }
 
 
+void render_rows(const Scene &scene, const Camera &camera, Array2D<Color> &image,
+                 int samples, int first, int step)
+{
+    int width = image.get_width(), height = image.get_height();
+    for (int y = first; y < height; y += step)
+        for (int x = 0; x < width; x++)
+        {
+            Color total;
+            for (int j = 0; j < samples; j++)
+                for (int i = 0; i < samples; i++)
+                {
+                    double sub_x = x + (i + 0.5) / samples;
+                    double sub_y = y + (j + 0.5) / samples;
+                    
+                    total += scene.compute_point_color(camera.screen_point(sub_x, sub_y, width, height));
+                }
+            total = 1.0 / (samples * samples) * total;
+            image.set(x, y, total);
+        }
+}
+
+
+
 int main()
 {
     int width = 512, height = 512, samples = 1;
@@ -129,30 +153,28 @@ int main()
 
     Array2D<Color> image(width, height);
             
+    auto start = std::chrono::steady_clock::now();
+    int cores = std::max(1u, std::thread::hardware_concurrency()); // number of cores
+    std::vector<std::thread> threads;
+    for (int t = 0; t < cores; t++)
+        threads.push_back(std::thread(render_rows, std::cref(scene), std::cref(camera),
+                                    std::ref(image), samples, t, cores));
 
-    for (int y = 0; y < height; y++)
-        for (int x = 0; x < width; x++)
-        {
-            Color total;
-            for (int j = 0; j < samples; j++)
-                for (int i = 0; i < samples; i++)
-                {
-                    double sub_x = x + (i + 0.5) / samples;
-                    double sub_y = y + (j + 0.5) / samples;
-                    
-                    total += scene.compute_point_color(camera.screen_point(sub_x, sub_y, width, height));
-                }
-            total = 1.0 / (samples * samples) * total;
-            image.set(x, y, total);
-        }
+    for (std::thread &t : threads)
+        t.join(); // wait for this thread to finish
+        auto rendered = std::chrono::steady_clock::now();
 
     if (!write_png(image, "output.png"))
     {
         std::cerr << "Could not write output.png" << std::endl;
         return 1;
     }
+    
+    auto saved = std::chrono::steady_clock::now();
 
     std::cout << "Wrote output.png" << std::endl;
+    std::cout << "Render: " << std::chrono::duration<double>(rendered - start).count() << "s" << std::endl;
+    std::cout << "Save: " << std::chrono::duration<double>(saved - rendered).count() << "s" << std::endl;
 
     return 0;
 }
