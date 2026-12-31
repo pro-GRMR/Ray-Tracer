@@ -1,6 +1,6 @@
 #pragma once
 #include <cmath>
-#include "ray_project1.hpp"
+#include "geometry.hpp"
 
 class Camera
 {

@@ -2,6 +2,6 @@
 *.d
 *.ppm
 main
-project_test
+geometry_test
 scene_test
 .DS_Store

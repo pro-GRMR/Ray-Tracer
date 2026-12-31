@@ -7,7 +7,7 @@
 #include <iostream>
 #include <memory>
 #include <string>
-#include "array.hpp"
+#include "array2d.hpp"
 #include "scene.hpp"
 #include "camera.hpp"
 
@@ -145,12 +145,6 @@ int main()
             total = 1.0 / (samples * samples) * total;
             image.set(x, y, total);
         }
-    
-    // if (!write_ppm(image, "output.ppm"))
-    // {
-    //     std::cerr << "Could not write output.ppm" << std::endl;
-    //     return 1;
-    // }
 
     if (!write_png(image, "output.png"))
     {
@@ -158,7 +152,7 @@ int main()
         return 1;
     }
 
-    std::cout << "Wrote output.ppm and output.png" << std::endl;
+    std::cout << "Wrote output.png" << std::endl;
 
     return 0;
 }

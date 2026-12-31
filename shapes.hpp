@@ -1,5 +1,5 @@
 #pragma once
-#include "ray_project1.hpp"
+#include "geometry.hpp"
 
 class Shape
 {
