@@ -8,7 +8,7 @@ main: main.o shapes.o scene.o geometry.o
 	$(CXX) $(CXXFLAGS) -c $<
 
 clean:
-	rm -f *.o *.d main
+	rm -f *.o *.d output.png output.ppm main
 
 .PHONY: clean
 
