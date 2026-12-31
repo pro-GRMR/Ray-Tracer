@@ -75,12 +75,19 @@ bool load_scene(const std::string &filename, Scene &scene, int &width, int &heig
         scene.set_camera(Vector(x, y, z));
         camera = Camera(Vector(x, y, z), Vector(look_x, look_y, look_z), fov);
     }
-    
     else if (type == "light")
     {
         double x, y, z;
         in >> x >> y >> z;
         scene.set_light(Vector(x, y, z));
+    }
+    else if (type == "soft")
+    {
+        double sz, cnt;
+        in >> sz >> cnt;
+        if(cnt < 1)
+            return false;
+        scene.set_soft_light(sz, cnt);
     }
     else if (type == "plane" || type == "sphere")
     {

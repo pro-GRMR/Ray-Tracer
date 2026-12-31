@@ -11,6 +11,9 @@ private:
     double ambient, specular, sp;
     unsigned max_refl;
     Color background;
+    double light_size = 0;
+    int light_samples = 1;
+    double light_visibility(Vector) const;
     std::vector<std::shared_ptr<Shape>> Shapes;
 
     std::pair<int, double> find_intersect_index(Ray) const;
@@ -23,6 +26,7 @@ public:
 
     void set_camera(Vector v) { camera = v; }
     void set_light(Vector v) { light_source = v; }
+    void set_soft_light(double size, int n) { light_size = size; light_samples = n; }
     void add_shape(std::shared_ptr<Shape>);
     Color compute_point_color(Vector) const;
 };

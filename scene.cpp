@@ -27,6 +27,28 @@ std::pair<int, double> Scene::find_intersect_index(Ray r) const
     return {index, min_time};
 }
 
+
+// How much of the light can be seen from a point: 0 is none, 1 is all of it
+double Scene::light_visibility(Vector start) const
+{
+    int clear = 0;
+    for (int j = 0; j < light_samples; j++)
+        for (int i = 0; i < light_samples; i++)
+        {
+            double dx = ((i + 0.5) / light_samples - 0.5) * light_size;
+            double dy = ((j + 0.5) / light_samples - 0.5) * light_size;
+            
+            Vector to_point = light_source + Vector(dx, dy, 0) - start;
+            
+            if (find_intersect_index(Ray(start, to_point.normalized())).second >= to_point.magnitude())
+                clear++;
+            
+        }
+    return 1.0 / (light_samples * light_samples) * clear;
+}
+
+
+
 Color Scene::get_ray_color(Ray r, int refl_left) const
 {
     auto [index, time] = find_intersect_index(r);
@@ -52,11 +74,13 @@ Color Scene::get_ray_color(Ray r, int refl_left) const
     Color result = a * shape.get_color();
 
     // Diffuse and specular, unless something blocks the light
-    if (find_intersect_index(Ray(start, lt)).second >= to_light.magnitude())
+    double visible = light_visibility(start);
+
+    if (visible > 0)
     {
         Vector h = (lt - v).normalized();
-        result += (1 - a) * (1 - reflectivity) * std::max(0.0, n.dot_product(lt)) * shape.get_color();
-        result += specular * std::pow(std::max(0.0, h.dot_product(n)), sp) * Color(255, 255, 255);
+        result += visible * (1 - a) * (1 - reflectivity) * std::max(0.0, n.dot_product(lt)) * shape.get_color();
+        result += visible * specular * std::pow(std::max(0.0, h.dot_product(n)), sp) * Color(255, 255, 255);
     }
 
     // Reflection
