@@ -7,7 +7,9 @@ A recursive ray tracer written in C++17. It renders spheres and planes with shad
 ## Features
 
 - Phong-style lighting: ambient, diffuse and specular
-- Shadows and recursive reflections (up to 6 bounces)
+- Soft shadows from a square light
+- Recursive reflections (up to 6 bounces)
+- Multithreaded rendering on all processor cores
 - Camera with a position, look-at point and field of view
 - Anti-aliasing with a grid of rays per pixel
 - Scenes loaded from a text file, so changes don't need a recompile
@@ -34,6 +36,7 @@ Each line of `scene.txt` starts with a word that says what follows:
 | `samples` | grid size per pixel (4 means 4 × 4 = 16 rays) |
 | `camera` | position x y z, look-at x y z, field of view in degrees |
 | `light` | position x y z |
+| `soft` | light size, grid size (4 means 4 × 4 = 16 shadow rays); leave out for sharp shadows |
 | `sphere` | color r g b, reflectivity, center x y z, radius |
 | `plane` | color r g b, reflectivity, point x y z, normal x y z |
 
